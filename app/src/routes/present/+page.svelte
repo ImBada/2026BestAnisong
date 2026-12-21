@@ -7,7 +7,9 @@
 	import { site } from '$lib/site';
 	import { sizedThumb } from '$lib/data';
 	import { buildSlides, slideImages } from '$lib/present';
+	import { tip } from '$lib/state.svelte';
 	import TitleMark from '$lib/components/TitleMark.svelte';
+	import SongTip from '$lib/components/SongTip.svelte';
 	import QuarterSlide from '$lib/components/present/QuarterSlide.svelte';
 
 	const slides = buildSlides();
@@ -27,6 +29,7 @@
 	function go(i: number) {
 		const next = clamp(i);
 		if (next === index) return;
+		tip.clear();
 		index = next;
 		replaceState(`#${next + 1}`, {});
 	}
@@ -110,7 +113,10 @@
 	onclick={onClick}
 	onresize={fit}
 	onpointermove={wake}
-	onhashchange={() => (index = fromHash())}
+	onhashchange={() => {
+		tip.clear();
+		index = fromHash();
+	}}
 />
 
 <div class={['deck', { idle }]}>
@@ -130,6 +136,11 @@
 			</div>
 		{/key}
 	</div>
+
+	<!-- Outside the scaled stage, so it places itself in screen pixels; sized to the stage instead. -->
+	<div class="tips">
+		<SongTip scale={scale * 1.6} />
+	</div>
 </div>
 
 <style>
@@ -147,6 +158,7 @@
 		--q2: #ff7fbd;
 		--q3: #45d197;
 		--q4: #ffa64d;
+		--movie: #b693ff;
 		--year: var(--accent);
 
 		position: fixed;
@@ -176,6 +188,15 @@
 	.slide {
 		position: absolute;
 		inset: 0;
+	}
+
+	/* A light card, so it reads against the dark slides. */
+	.tips {
+		display: contents;
+		--invert-bg: #f0ede5;
+		--invert-ink: #101011;
+		--invert-ink-2: rgba(16, 16, 17, 0.66);
+		--invert-line: rgba(16, 16, 17, 0.14);
 	}
 
 	.mark {

@@ -3,7 +3,8 @@
 	import { order, tip } from '$lib/state.svelte';
 	import Cover from './Cover.svelte';
 
-	const QUARTERS: Slot[] = ['q1', 'q2', 'q3', 'q4'];
+	/** The small covers around the year pick. */
+	const SMALL: Slot[] = ['q1', 'q2', 'q3', 'q4', 'movie'];
 
 	const ordered = $derived([...djs].sort((a, b) => order.dj[a.name] - order.dj[b.name]));
 	const song = (id: number | null) => (id === null ? null : (songs.get(id) ?? null));
@@ -22,7 +23,7 @@
 				<div class="year">
 					<Cover song={year} slot="year" uid="{dj.name}:year" dj={dj.name} hires />
 				</div>
-				{#each QUARTERS as slot (slot)}
+				{#each SMALL as slot (slot)}
 					<Cover song={song(dj.picks[slot])} {slot} uid="{dj.name}:{slot}" dj={dj.name} />
 				{/each}
 			</div>
@@ -88,11 +89,11 @@
 		text-overflow: ellipsis;
 	}
 
-	/* 4 units wide × 2 units tall: the year pick takes a 2×2 square, quarters 1×1 each. */
+	/* 3 × 3: the year pick takes the top-left 2×2, the other five wrap round it (Q1 Q2 down the right, Q3 Q4 영화 along the foot). */
 	.collage {
 		display: grid;
-		grid-template-columns: repeat(4, 1fr);
-		grid-template-rows: repeat(2, auto);
+		grid-template-columns: repeat(3, 1fr);
+		grid-template-rows: repeat(3, auto);
 		gap: 5px;
 	}
 

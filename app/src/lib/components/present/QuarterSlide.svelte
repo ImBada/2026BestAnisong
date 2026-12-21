@@ -3,10 +3,17 @@
 	import { cubicOut } from 'svelte/easing';
 	import { SLOT_META, sizedThumb, type Slot } from '$lib/data';
 	import type { Entry } from '$lib/present';
+	import { tip } from '$lib/state.svelte';
 
 	let { slot, entries, motion = 1 }: { slot: Slot; entries: Entry[]; motion?: number } = $props();
 
 	const meta = $derived(SLOT_META[slot]);
+
+	/** Hovering a cover opens the same info card as the site; touch is left to slide changes. */
+	function hover(e: PointerEvent, songId: number) {
+		if (e.pointerType === 'touch') return;
+		tip.show({ key: `${slot}:${songId}`, songId, el: e.currentTarget as HTMLElement, slot });
+	}
 
 	// Area for the covers on the 1920 × 1080 stage, and the gap between them.
 	const W = 1640;
@@ -58,8 +65,17 @@
 	<ul class="tiles" style:--cols={grid.cols} style:--size="{grid.size}px">
 		{#each entries as { song, djs }, i (song.id)}
 			<li
-				class={['tile', { big: span({ song, djs }) > 1 }]}
+				class={[
+					'tile',
+					{
+						big: span({ song, djs }) > 1,
+						match: tip.songId === song.id,
+						dim: tip.songId !== null && tip.songId !== song.id
+					}
+				]}
 				style:grid-area="span {span({ song, djs })} / span {span({ song, djs })}"
+				onpointerenter={(e) => hover(e, song.id)}
+				onpointerleave={() => tip.hide(`${slot}:${song.id}`)}
 				in:scale|global={{ start: 0.85, duration: 450 * motion, delay: (120 + i * 45) * motion, easing: cubicOut }}
 			>
 				{#if song.thumb}
@@ -128,6 +144,19 @@
 		overflow: hidden;
 		border-radius: 12px;
 		background: var(--surface-2);
+		transition:
+			opacity 0.18s ease,
+			filter 0.18s ease;
+	}
+
+	/* The hovered song stands out, like the site; the others fade back. */
+	.tile.dim {
+		opacity: 0.25;
+		filter: grayscale(1);
+	}
+
+	.tile.match {
+		box-shadow: 0 0 0 4px var(--accent);
 	}
 
 	.tile img {
@@ -145,23 +174,35 @@
 		flex-direction: column;
 		gap: 4px;
 		padding: 60px 14px 12px;
-		background: linear-gradient(transparent, rgba(0, 0, 0, 0.88) 70%);
+		/* A fixed-length fade, so long text that makes the box taller stays on the dark part. */
+		background: linear-gradient(transparent, rgba(0, 0, 0, 0.88) 76px);
 		color: #fff;
 		font-size: 21px;
 		font-weight: 700;
 		line-height: 1.25;
+		transition: opacity 0.15s ease;
 	}
 
+	/* While its info card is open the cover shows bare. */
+	.match .who {
+		opacity: 0;
+	}
+
+	/* Up to two lines of the work; the names keep to one line on the small tiles. */
 	.work {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
 		overflow: hidden;
-		white-space: nowrap;
-		text-overflow: ellipsis;
 		font-weight: 800;
+		word-break: keep-all;
+		overflow-wrap: anywhere;
 	}
 
 	.djs {
 		display: flex;
-		align-items: center;
+		align-items: flex-end;
 		gap: 8px;
 		min-width: 0;
 		font-size: 0.86em;
@@ -179,16 +220,8 @@
 	.big .who {
 		gap: 8px;
 		padding: 90px 20px 18px;
+		background: linear-gradient(transparent, rgba(0, 0, 0, 0.88) 120px);
 		font-size: 30px;
-	}
-
-	/* Bigger tiles have room for a second line of the work. */
-	.big .work {
-		display: -webkit-box;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 2;
-		line-clamp: 2;
-		white-space: normal;
 	}
 
 	.big .names {

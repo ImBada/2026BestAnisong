@@ -3,6 +3,9 @@
 	import { SLOTS, SLOT_META, picksFor, songs } from '$lib/data';
 	import { tip } from '$lib/state.svelte';
 
+	/** Draw the card this many times its normal size (the slides use a big one). */
+	let { scale = 1 }: { scale?: number } = $props();
+
 	let el: HTMLElement | undefined = $state();
 	let x = $state(0);
 	let y = $state(0);
@@ -24,19 +27,31 @@
 		const t = tip.target;
 		if (!t || !el) return;
 		const r = t.el.getBoundingClientRect();
-		const w = el.offsetWidth;
-		const h = el.offsetHeight;
+		const w = el.offsetWidth * scale;
+		const h = el.offsetHeight * scale;
 		const vw = document.documentElement.clientWidth;
 		const vh = window.innerHeight;
 		const m = 12;
-		const fitsAbove = r.top - h - 12 >= m;
-		const fitsBelow = r.bottom + h + 12 <= vh - m;
-		if (fitsAbove || !fitsBelow) {
-			y = fitsAbove ? r.top - h - 12 : Math.max(m, vh - h - m);
+		const gap = 12 * scale;
+		const clampX = (v: number) => Math.min(Math.max(v, m), vw - w - m);
+		const clampY = (v: number) => Math.min(Math.max(v, m), vh - h - m);
+		const spaceLeft = r.left - m;
+		const spaceRight = vw - m - r.right;
+
+		// Above, else below, else beside (the roomier side) so a big cover is never covered.
+		if (r.top - h - gap >= m) {
+			x = clampX(r.left + r.width / 2 - w / 2);
+			y = r.top - h - gap;
+		} else if (r.bottom + h + gap <= vh - m) {
+			x = clampX(r.left + r.width / 2 - w / 2);
+			y = r.bottom + gap;
+		} else if (Math.max(spaceLeft, spaceRight) >= w + gap) {
+			x = spaceRight >= spaceLeft ? r.right + gap : r.left - gap - w;
+			y = clampY(r.top + r.height / 2 - h / 2);
 		} else {
-			y = r.bottom + 12;
+			x = clampX(r.left + r.width / 2 - w / 2);
+			y = clampY(r.top - h - gap);
 		}
-		x = Math.min(Math.max(r.left + r.width / 2 - w / 2, m), vw - w - m);
 		ready = true;
 	}
 
@@ -81,6 +96,7 @@
 		bind:this={el}
 		style:left="{x}px"
 		style:top="{y}px"
+		style:scale={scale === 1 ? null : scale}
 		aria-hidden={!tip.pinned}
 	>
 		<div class="tags">
@@ -132,6 +148,7 @@
 		position: fixed;
 		z-index: 50;
 		width: min(310px, calc(100vw - 24px));
+		transform-origin: 0 0;
 		padding: 14px 16px 12px;
 		border-radius: 12px;
 		background: var(--invert-bg);
@@ -233,19 +250,20 @@
 		margin: 0;
 	}
 
+	/* One label column for every row, as wide as the longest label (FILM). */
 	.picks {
 		margin-top: 10px;
 		padding-top: 10px;
 		border-top: 1px solid var(--invert-line);
-		display: flex;
-		flex-direction: column;
-		gap: 4px;
+		display: grid;
+		grid-template-columns: auto 1fr;
+		gap: 4px 10px;
 	}
 
 	.pick {
 		display: grid;
-		grid-template-columns: 34px 1fr;
-		gap: 8px;
+		grid-column: 1 / -1;
+		grid-template-columns: subgrid;
 		align-items: baseline;
 		font-size: 12.5px;
 		color: var(--invert-ink-2);
@@ -259,6 +277,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 4px;
+		white-space: nowrap;
 		font-size: 11px;
 		font-weight: 700;
 	}

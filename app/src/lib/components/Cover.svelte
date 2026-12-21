@@ -157,6 +157,11 @@
 		background: color-mix(in srgb, var(--c) 82%, #000);
 		box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
 		pointer-events: none;
+		transition: opacity 0.15s ease;
+	}
+
+	.cover.match .badge {
+		opacity: 0;
 	}
 
 	.badge.star {

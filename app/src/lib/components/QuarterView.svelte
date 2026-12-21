@@ -131,24 +131,36 @@
 		flex-direction: column;
 		gap: 1px;
 		padding: 26px 6px 5px;
-		background: linear-gradient(transparent, rgba(0, 0, 0, 0.86) 70%);
+		/* A fixed-length fade, so long text that makes the box taller stays on the dark part. */
+		background: linear-gradient(transparent, rgba(0, 0, 0, 0.86) 40px);
 		color: #fff;
 		font-size: 10.5px;
 		font-weight: 700;
 		line-height: 1.25;
 		pointer-events: none;
+		transition: opacity 0.15s ease;
 	}
 
+	/* While its info card is open the cover shows bare: the card already says all this. */
+	:global(.cover.match) .who {
+		opacity: 0;
+	}
+
+	/* Up to two lines of the work; the names keep to one line on the small tiles. */
 	.work {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
 		overflow: hidden;
-		white-space: nowrap;
-		text-overflow: ellipsis;
 		font-weight: 800;
+		word-break: keep-all;
+		overflow-wrap: anywhere;
 	}
 
 	.djs {
 		display: flex;
-		align-items: center;
+		align-items: flex-end;
 		gap: 5px;
 		min-width: 0;
 		font-size: 0.88em;
@@ -167,17 +179,8 @@
 	.tile[data-tier='3'] .who {
 		gap: 3px;
 		padding: 44px 10px 9px;
+		background: linear-gradient(transparent, rgba(0, 0, 0, 0.86) 66px);
 		font-size: 13.5px;
-	}
-
-	/* Bigger tiles have room for a second line of the work. */
-	.tile[data-tier='2'] .work,
-	.tile[data-tier='3'] .work {
-		display: -webkit-box;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 2;
-		line-clamp: 2;
-		white-space: normal;
 	}
 
 	.tile[data-tier='2'] .names,

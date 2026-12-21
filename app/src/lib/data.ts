@@ -3,16 +3,16 @@ import djsCsv from './data/djs.csv?raw';
 import thumbs from './data/thumbs.json';
 import { parseCSV } from './csv';
 
-export const SLOTS = ['q1', 'q2', 'q3', 'q4', 'year'] as const;
+export const SLOTS = ['q1', 'q2', 'q3', 'q4', 'movie', 'year'] as const;
 export type Slot = (typeof SLOTS)[number];
 
 export interface SlotMeta {
 	key: Slot;
-	/** 1분기 / 올해의 애니송 */
+	/** 1분기 / 영화 / 올해의 애니송 */
 	label: string;
-	/** Q1 / ★ */
+	/** Q1 / FILM / ★ */
 	short: string;
-	/** 冬 春 夏 秋 年 */
+	/** 冬 春 夏 秋 映 年 */
 	kanji: string;
 	/** 1–3월 · 겨울 */
 	caption: string;
@@ -23,6 +23,7 @@ export const SLOT_META: Record<Slot, SlotMeta> = {
 	q2: { key: 'q2', label: '2분기', short: 'Q2', kanji: '春', caption: '4–6월 · 봄' },
 	q3: { key: 'q3', label: '3분기', short: 'Q3', kanji: '夏', caption: '7–9월 · 여름' },
 	q4: { key: 'q4', label: '4분기', short: 'Q4', kanji: '秋', caption: '10–12월 · 가을' },
+	movie: { key: 'movie', label: '영화', short: 'FILM', kanji: '映', caption: '극장판 · 영화' },
 	year: { key: 'year', label: '올해의 애니송', short: '★', kanji: '年', caption: '올해를 대표하는 단 한 곡' }
 };
 
@@ -120,6 +121,16 @@ function parseSongs(text: string): Map<number, Song> {
 	return map;
 }
 
+/** djs.csv header for each slot. Columns are found by name, so their order does not matter. */
+const DJ_COLUMNS: Record<Slot, string> = {
+	q1: 'id_1',
+	q2: 'id_2',
+	q3: 'id_3',
+	q4: 'id_4',
+	movie: 'movie',
+	year: 'all'
+};
+
 function parseDJs(text: string, songs: Map<number, Song>): DJ[] {
 	const num = (v: string | undefined) => {
 		const n = parseInt(v ?? '');
@@ -130,12 +141,21 @@ function parseDJs(text: string, songs: Map<number, Song>): DJ[] {
 		}
 		return n;
 	};
-	return parseCSV(text)
-		.slice(1)
+	const [header = [], ...rows] = parseCSV(text);
+	const column = Object.fromEntries(
+		SLOTS.map((slot) => {
+			const i = header.findIndex((h) => h.trim() === DJ_COLUMNS[slot]);
+			if (i < 0) console.warn(`[data] djs.csv에 ${DJ_COLUMNS[slot]} 열이 없음`);
+			return [slot, i];
+		})
+	) as Record<Slot, number>;
+	return rows
 		.filter((f) => f[0]?.trim())
 		.map((f) => ({
 			name: f[0].trim(),
-			picks: { q1: num(f[1]), q2: num(f[2]), q3: num(f[3]), q4: num(f[4]), year: num(f[5]) }
+			picks: Object.fromEntries(
+				SLOTS.map((slot) => [slot, column[slot] < 0 ? null : num(f[column[slot]])])
+			) as Record<Slot, number | null>
 		}));
 }
 
