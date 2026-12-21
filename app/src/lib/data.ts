@@ -1,0 +1,162 @@
+import songsCsv from './data/songs.csv?raw';
+import djsCsv from './data/djs.csv?raw';
+import thumbs from './data/thumbs.json';
+import { parseCSV } from './csv';
+
+export const SLOTS = ['q1', 'q2', 'q3', 'q4', 'year'] as const;
+export type Slot = (typeof SLOTS)[number];
+
+export interface SlotMeta {
+	key: Slot;
+	/** 1분기 / 올해의 애니송 */
+	label: string;
+	/** Q1 / ★ */
+	short: string;
+	/** 冬 春 夏 秋 年 */
+	kanji: string;
+	/** 1–3월 · 겨울 */
+	caption: string;
+}
+
+export const SLOT_META: Record<Slot, SlotMeta> = {
+	q1: { key: 'q1', label: '1분기', short: 'Q1', kanji: '冬', caption: '1–3월 · 겨울' },
+	q2: { key: 'q2', label: '2분기', short: 'Q2', kanji: '春', caption: '4–6월 · 봄' },
+	q3: { key: 'q3', label: '3분기', short: 'Q3', kanji: '夏', caption: '7–9월 · 여름' },
+	q4: { key: 'q4', label: '4분기', short: 'Q4', kanji: '秋', caption: '10–12월 · 가을' },
+	year: { key: 'year', label: '올해의 애니송', short: '★', kanji: '年', caption: '올해를 대표하는 단 한 곡' }
+};
+
+export interface Credit {
+	role: string;
+	names: string;
+}
+
+export interface Song {
+	id: number;
+	title: string;
+	artist: string;
+	artistKo: string;
+	work: string;
+	workJa: string;
+	credit: string;
+	credits: Credit[];
+	info: string;
+	spotifyUrl: string;
+	thumb: string | null;
+}
+
+export interface DJ {
+	name: string;
+	picks: Record<Slot, number | null>;
+}
+
+export interface Pick {
+	dj: string;
+	slot: Slot;
+	songId: number;
+}
+
+const CREDIT_LABEL = /(?:작사|작곡|편곡)(?:·(?:작사|작곡|편곡))*\s*:/g;
+
+function parseCredits(raw: string): Credit[] {
+	const labels = [...raw.matchAll(CREDIT_LABEL)];
+	if (labels.length === 0) return raw.trim() ? [{ role: '크레딧', names: raw.trim() }] : [];
+	return labels.map((m, i) => {
+		const start = m.index! + m[0].length;
+		const end = i + 1 < labels.length ? labels[i + 1].index! : raw.length;
+		return { role: m[0].replace(/\s*:$/, ''), names: raw.slice(start, end).trim() };
+	});
+}
+
+function trackId(url: string): string | null {
+	return url.match(/track\/([A-Za-z0-9]+)/)?.[1] ?? null;
+}
+
+const thumbMap = thumbs as Record<string, string>;
+
+function parseSongs(text: string): Map<number, Song> {
+	const map = new Map<number, Song>();
+	for (const f of parseCSV(text).slice(1)) {
+		const id = parseInt(f[0]);
+		if (Number.isNaN(id)) continue;
+		const spotifyUrl = (f[8] ?? '').trim();
+		const tid = trackId(spotifyUrl);
+		map.set(id, {
+			id,
+			title: (f[1] ?? '').trim(),
+			artist: (f[2] ?? '').trim(),
+			artistKo: (f[3] ?? '').trim(),
+			work: (f[4] ?? '').trim(),
+			workJa: (f[5] ?? '').trim(),
+			credit: (f[6] ?? '').trim(),
+			credits: parseCredits(f[6] ?? ''),
+			info: (f[7] ?? '').trim(),
+			spotifyUrl,
+			thumb: tid ? (thumbMap[tid] ?? null) : null
+		});
+	}
+	return map;
+}
+
+function parseDJs(text: string, songs: Map<number, Song>): DJ[] {
+	const num = (v: string | undefined) => {
+		const n = parseInt(v ?? '');
+		if (Number.isNaN(n)) return null;
+		if (!songs.has(n)) {
+			console.warn(`[data] songs.csv에 없는 곡 id: ${n}`);
+			return null;
+		}
+		return n;
+	};
+	return parseCSV(text)
+		.slice(1)
+		.filter((f) => f[0]?.trim())
+		.map((f) => ({
+			name: f[0].trim(),
+			picks: { q1: num(f[1]), q2: num(f[2]), q3: num(f[3]), q4: num(f[4]), year: num(f[5]) }
+		}));
+}
+
+export const songs = parseSongs(songsCsv);
+export const djs = parseDJs(djsCsv, songs);
+
+export const picks: Pick[] = djs.flatMap((dj) =>
+	SLOTS.flatMap((slot) => {
+		const songId = dj.picks[slot];
+		return songId === null ? [] : [{ dj: dj.name, slot, songId }];
+	})
+);
+
+const picksBySong = new Map<number, Pick[]>();
+for (const p of picks) {
+	if (!picksBySong.has(p.songId)) picksBySong.set(p.songId, []);
+	picksBySong.get(p.songId)!.push(p);
+}
+
+/** Every (DJ, slot) that picked this song. */
+export function picksFor(songId: number): Pick[] {
+	return picksBySong.get(songId) ?? [];
+}
+
+/** Unique songs picked in a slot, each with the DJs who picked it. */
+export function entriesForSlot(slot: Slot): { song: Song; djs: string[] }[] {
+	const grouped = new Map<number, string[]>();
+	for (const p of picks) {
+		if (p.slot !== slot) continue;
+		if (!grouped.has(p.songId)) grouped.set(p.songId, []);
+		grouped.get(p.songId)!.push(p.dj);
+	}
+	return [...grouped].map(([id, names]) => ({ song: songs.get(id)!, djs: names }));
+}
+
+export const stats = {
+	songs: picksBySong.size,
+	djs: djs.length,
+	picks: picks.length
+};
+
+/** Spotify serves the same cover at 64/300/640px; swap the size prefix. */
+export function sizedThumb(url: string | null, size: 300 | 640): string | null {
+	if (!url) return null;
+	return size === 640 ? url.replace('ab67616d00001e02', 'ab67616d0000b273') : url;
+}
