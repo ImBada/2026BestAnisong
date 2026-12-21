@@ -118,16 +118,12 @@
 		direction: ltr;
 	}
 
-	.tile[data-tier='2'] {
+	/* Two sizes only: a 3× tile drowned out the rest, and a square grid has nothing in between. */
+	.tile[data-tier='2'],
+	.tile[data-tier='3'] {
 		grid-column: span 2;
 		grid-row: span 2;
 		--cover-radius: 8px;
-	}
-
-	.tile[data-tier='3'] {
-		grid-column: span 3;
-		grid-row: span 3;
-		--cover-radius: 10px;
 	}
 
 	/* Work on top, who picked it underneath, over a fade at the foot of the cover. */
