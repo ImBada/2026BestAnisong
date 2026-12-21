@@ -3,29 +3,33 @@
 	import { order } from '$lib/state.svelte';
 	import Cover from './Cover.svelte';
 
-	const bands = $derived(
-		SLOTS.map((slot) => {
-			const entries = entriesForSlot(slot).sort(
-				(a, b) => order.song[a.song.id] - order.song[b.song.id]
-			);
-			return { slot, entries };
-		})
-	);
-
 	/** Tiles grow with the number of DJs who chose the same song. */
 	const tier = (n: number) => (n >= 3 ? 3 : n);
+
+	/**
+	 * Biggest tiles first so the small ones pack in around them instead of leaving holes
+	 * beside a big tile that lands last; ties keep the per-load shuffle. Each band then
+	 * starts its big tiles from the left or the right at random.
+	 */
+	const bands = SLOTS.map((slot) => {
+		const entries = entriesForSlot(slot).sort(
+			(a, b) =>
+				tier(b.djs.length) - tier(a.djs.length) || order.song[a.song.id] - order.song[b.song.id]
+		);
+		return { slot, entries, flip: Math.random() < 0.5 };
+	});
 	const meta = (slot: Slot) => SLOT_META[slot];
 </script>
 
 <div class="bands">
-	{#each bands as { slot, entries } (slot)}
+	{#each bands as { slot, entries, flip } (slot)}
 		<section class={['band', { year: slot === 'year' }]} style:--c="var(--{slot})" aria-labelledby="band-{slot}">
 			<header class="head">
 				<span class="kanji" lang="ja" aria-hidden="true">{meta(slot).kanji}</span>
 				<h3 id="band-{slot}">{meta(slot).label}</h3>
 			</header>
 
-			<ul class="tiles">
+			<ul class={['tiles', { flip }]}>
 				{#each entries as { song, djs } (song.id)}
 					<li class="tile" data-tier={tier(djs.length)}>
 						<Cover {song} {slot} uid="{slot}:{song.id}" hires={djs.length > 1} badge={false}>
@@ -99,13 +103,19 @@
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(var(--unit), 1fr));
 		grid-auto-flow: dense;
-		gap: 8px;
-		--unit: 86px;
+		gap: 10px;
+		--unit: 156px;
+	}
+
+	/* Mirrors only the placement: columns fill from the right, the text inside stays LTR. */
+	.tiles.flip {
+		direction: rtl;
 	}
 
 	.tile {
 		min-width: 0;
 		aspect-ratio: 1;
+		direction: ltr;
 	}
 
 	.tile[data-tier='2'] {
@@ -126,12 +136,12 @@
 		inset: auto 0 0 0;
 		display: flex;
 		flex-direction: column;
-		gap: 1px;
-		padding: 26px 6px 5px;
+		gap: 2px;
+		padding: 40px 9px 8px;
 		/* A fixed-length fade, so long text that makes the box taller stays on the dark part. */
-		background: linear-gradient(transparent, rgba(0, 0, 0, 0.86) 40px);
+		background: linear-gradient(transparent, rgba(0, 0, 0, 0.86) 60px);
 		color: #fff;
-		font-size: 10.5px;
+		font-size: 13px;
 		font-weight: 700;
 		line-height: 1.25;
 		pointer-events: none;
@@ -174,10 +184,10 @@
 
 	.tile[data-tier='2'] .who,
 	.tile[data-tier='3'] .who {
-		gap: 3px;
-		padding: 44px 10px 9px;
-		background: linear-gradient(transparent, rgba(0, 0, 0, 0.86) 66px);
-		font-size: 13.5px;
+		gap: 4px;
+		padding: 60px 14px 12px;
+		background: linear-gradient(transparent, rgba(0, 0, 0, 0.86) 92px);
+		font-size: 17px;
 	}
 
 	.tile[data-tier='2'] .names,
@@ -190,24 +200,24 @@
 		flex: 0 0 auto;
 		align-self: flex-end;
 		margin-left: auto;
-		padding: 0 4px;
-		border-radius: 3px;
+		padding: 0 5px;
+		border-radius: 4px;
 		background: rgba(255, 255, 255, 0.2);
 		color: #fff;
 		font-family: var(--font-display);
 		font-stretch: 75%;
-		font-size: 10px;
+		font-size: 12px;
 		font-weight: 800;
 		letter-spacing: 0.04em;
-		line-height: 14px;
+		line-height: 17px;
 	}
 
 	.tile[data-tier='2'] .tag,
 	.tile[data-tier='3'] .tag {
-		padding: 0 6px;
-		border-radius: 4px;
-		font-size: 12.5px;
-		line-height: 18px;
+		padding: 0 7px;
+		border-radius: 5px;
+		font-size: 15px;
+		line-height: 22px;
 	}
 
 	@media (max-width: 860px) {
@@ -239,14 +249,34 @@
 		}
 
 		.tiles {
-			--unit: 64px;
+			--unit: 104px;
 			gap: 6px;
 		}
 
+		.who {
+			padding: 30px 7px 6px;
+			background: linear-gradient(transparent, rgba(0, 0, 0, 0.86) 46px);
+			font-size: 11px;
+		}
+
+		.tile[data-tier='2'] .who,
+		.tile[data-tier='3'] .who {
+			padding: 48px 10px 9px;
+			background: linear-gradient(transparent, rgba(0, 0, 0, 0.86) 72px);
+			font-size: 14px;
+		}
+
 		.tag {
-			padding: 0 3px;
-			font-size: 9px;
-			line-height: 12px;
+			padding: 0 4px;
+			font-size: 10px;
+			line-height: 14px;
+		}
+
+		.tile[data-tier='2'] .tag,
+		.tile[data-tier='3'] .tag {
+			padding: 0 6px;
+			font-size: 12.5px;
+			line-height: 18px;
 		}
 	}
 </style>
