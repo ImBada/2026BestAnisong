@@ -63,12 +63,9 @@
 		padding-top: 0;
 	}
 
+	/* The last band: no panel, just a heavier rule in the year colour. */
 	.band.year {
-		margin-top: 12px;
-		padding: 28px;
-		border-top: 0;
-		background: var(--invert-bg);
-		color: var(--invert-ink);
+		border-top: 2px solid var(--year);
 	}
 
 	.head {
@@ -221,10 +218,6 @@
 			padding: 14px 0 22px;
 		}
 
-		.band.year {
-			padding: 10px 18px 18px;
-		}
-
 		/* A bar pinned to the top of the screen while its band scrolls by. */
 		.head {
 			top: 0;
@@ -234,12 +227,6 @@
 			gap: 14px;
 			padding-block: 8px;
 			background: var(--bg);
-		}
-
-		.year .head {
-			margin-inline: -18px;
-			padding-inline: 18px;
-			background: var(--invert-bg);
 		}
 
 		.kanji {

@@ -7,7 +7,7 @@ SvelteKit(정적 빌드) 사이트. `main`에 푸시하면 GitHub Pages로 배�
 - `src/lib/data/songs.csv`: 곡 목록 (작년과 같은 형식: `id,곡명,아티스트,아티스트 한글,작품,작품 일본어,크레딧,정보,Spotify`)
   - `정보` 칸의 오프닝/엔딩/삽입곡/주제곡이 커버 우측 하단 태그(OP/ED/IN/THEME)가 됨. `2쿨 오프닝`, `1부 엔딩`처럼 숫자가 있으면 OP2, ED1로 표시
 - `src/lib/data/djs.csv`: DJ별 선정 (`name,id_1,id_2,id_3,id_4,movie,all` = 1~4분기, 영화, 올해의 애니송. 값은 songs.csv의 id, 열 순서는 상관없고 이름으로 찾음)
-- `src/lib/site.ts`: 연도, 행사 정보, 포스터, 플레이리스트 ID, 아카이브 링크
+- `src/lib/site.ts`: 연도, 배포 주소(`url`, 발표 화면 마지막 장 QR코드), 행사 정보, 포스터, 플레이리스트 ID, 아카이브 링크
 - `static/poster.webp`: 크레딧 포스터 이미지 (`site.ts`의 `poster`)
 
 ## 발표회 화면 (`/present`)
@@ -19,6 +19,7 @@ SvelteKit(정적 빌드) 사이트. `main`에 푸시하면 GitHub Pages로 배�
 - 이전: `←` `↑` `Backspace` `PageUp`, 화면 왼쪽 1/3 클릭
 - 처음/끝: `Home` / `End`, 전체 화면: `F`
 - 커버에 마우스를 올리면 사이트와 같은 곡 정보 카드가 크게 뜹니다.
+- 마지막 장에는 `site.ts`의 `url`(배포 주소)로 가는 QR코드가 나옵니다.
 - 주소 끝의 `#3`이 현재 장 번호라서 새로고침해도 그 자리에서 이어집니다.
 - 1920×1080 기준으로 화면에 맞춰 커지고 작아집니다.
 

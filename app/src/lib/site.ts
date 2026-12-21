@@ -4,6 +4,8 @@
 export const site = {
 	year: 2026,
 	title: '2026 아로아로 BEST 애니송',
+	/** 배포 주소. 발표 화면 마지막 장의 QR코드가 이 주소로 연결됩니다. */
+	url: 'https://imbada.github.io/2026BestAnisong/',
 	description: '아로아로 카운트다운 2027에 참여한 DJ/VJ들이 선정한 올해의 애니메이션 노래',
 	event: {
 		name: '아로아로 카운트다운 2026–2027',

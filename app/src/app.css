@@ -1,27 +1,29 @@
 :root {
-	--bg: #f1eee6;
-	--surface: #faf8f3;
-	--surface-2: #e6e2d8;
-	--ink: #141414;
-	--ink-2: #4b4740;
-	--ink-3: #6b675e;
-	--line: rgba(20, 20, 20, 0.12);
-	--line-strong: rgba(20, 20, 20, 0.85);
-	--accent: #e03a1e;
-	--accent-ink: #ffffff;
-	--invert-bg: #141414;
-	--invert-ink: #f1eee6;
-	--invert-ink-2: rgba(241, 238, 230, 0.66);
-	--invert-line: rgba(241, 238, 230, 0.16);
+	/* Dark only: the covers carry the colour, the page stays out of the way. */
+	--bg: #101011;
+	--surface: #19191b;
+	--surface-2: #242427;
+	--ink: #f0ede5;
+	--ink-2: #bdb9b0;
+	--ink-3: #8f8b82;
+	--line: rgba(240, 237, 229, 0.12);
+	--line-strong: rgba(240, 237, 229, 0.8);
+	--accent: #ff5b3d;
+	--accent-ink: #160805;
+	/* Black panels: the title block, the info card, the footer. */
+	--invert-bg: #000000;
+	--invert-ink: #f0ede5;
+	--invert-ink-2: rgba(240, 237, 229, 0.66);
+	--invert-line: rgba(240, 237, 229, 0.16);
 
-	--q1: #2f66d8;
-	--q2: #d9478f;
-	--q3: #138a5e;
-	--q4: #d26f0a;
-	--movie: #7d4fd6;
+	--q1: #79a2ff;
+	--q2: #ff7fbd;
+	--q3: #45d197;
+	--q4: #ffa64d;
+	--movie: #b693ff;
 	--year: var(--accent);
 
-	--shadow-pop: 0 18px 50px -18px rgba(20, 20, 20, 0.45), 0 2px 6px rgba(20, 20, 20, 0.08);
+	--shadow-pop: 0 18px 50px -12px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(240, 237, 229, 0.12);
 	--radius: 14px;
 	--gutter: clamp(16px, 4vw, 40px);
 	--max: 1320px;
@@ -32,35 +34,7 @@
 		sans-serif;
 	--font-display: 'Archivo', var(--font-sans);
 
-	color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-	:root {
-		--bg: #101011;
-		--surface: #19191b;
-		--surface-2: #242427;
-		--ink: #f0ede5;
-		--ink-2: #bdb9b0;
-		--ink-3: #8f8b82;
-		--line: rgba(240, 237, 229, 0.12);
-		--line-strong: rgba(240, 237, 229, 0.8);
-		--accent: #ff5b3d;
-		--accent-ink: #160805;
-		--invert-bg: #f0ede5;
-		--invert-ink: #101011;
-		--invert-ink-2: rgba(16, 16, 17, 0.66);
-		--invert-line: rgba(16, 16, 17, 0.14);
-
-		--q1: #79a2ff;
-		--q2: #ff7fbd;
-		--q3: #45d197;
-		--q4: #ffa64d;
-		--movie: #b693ff;
-
-		--shadow-pop: 0 18px 50px -12px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(240, 237, 229, 0.08);
-		color-scheme: dark;
-	}
+	color-scheme: dark;
 }
 
 *,

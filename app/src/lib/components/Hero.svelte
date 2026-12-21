@@ -96,6 +96,8 @@
 		height: 100%;
 		border: 0;
 		border-radius: 12px;
+		/* The page is dark and Spotify's document is not; matching schemes keeps the frame transparent instead of white. */
+		color-scheme: normal;
 	}
 
 	.tile {

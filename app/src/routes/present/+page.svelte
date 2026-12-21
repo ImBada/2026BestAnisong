@@ -3,12 +3,12 @@
 	import { fade, fly } from 'svelte/transition';
 	import { cubicOut } from 'svelte/easing';
 	import { replaceState } from '$app/navigation';
-	import { base } from '$app/paths';
 	import { site } from '$lib/site';
 	import { sizedThumb } from '$lib/data';
 	import { buildSlides, slideImages } from '$lib/present';
 	import { tip } from '$lib/state.svelte';
 	import TitleMark from '$lib/components/TitleMark.svelte';
+	import QrCode from '$lib/components/QrCode.svelte';
 	import SongTip from '$lib/components/SongTip.svelte';
 	import QuarterSlide from '$lib/components/present/QuarterSlide.svelte';
 
@@ -99,7 +99,6 @@
 		}
 	});
 
-	const siteUrl = `${location.host}${base}`;
 	const rise = (delay = 0) => ({ y: 30, duration: 650 * motion, delay: delay * motion, easing: cubicOut });
 </script>
 
@@ -128,7 +127,9 @@
 						<TitleMark />
 					</div>
 					{#if slide.kind === 'end'}
-						<p class="url" in:fly|global={rise(300)}>{siteUrl}</p>
+						<div class="qr" in:fly|global={rise(300)}>
+							<QrCode value={site.url} label="{site.title}: {site.url}" />
+						</div>
 					{/if}
 				{:else if slide.kind === 'quarter'}
 					<QuarterSlide slot={slide.slot} entries={slide.entries} {motion} />
@@ -190,13 +191,10 @@
 		inset: 0;
 	}
 
-	/* A light card, so it reads against the dark slides. */
+	/* The site's black card; the stage's own --invert-bg matches the slide for the title mark. */
 	.tips {
 		display: contents;
-		--invert-bg: #f0ede5;
-		--invert-ink: #101011;
-		--invert-ink-2: rgba(16, 16, 17, 0.66);
-		--invert-line: rgba(16, 16, 17, 0.14);
+		--invert-bg: #000000;
 	}
 
 	.mark {
@@ -208,23 +206,21 @@
 		transform: translate(-50%, -50%);
 	}
 
+	/* Last slide: the title mark on the left, a QR code to the site on the right (1040 + 120 + 440 = 1600 wide). */
 	.mark.end {
-		top: 46%;
-		width: 1200px;
-		height: 600px;
+		left: 160px;
+		width: 1040px;
+		height: 520px;
+		transform: translateY(-50%);
 	}
 
-	.url {
+	.qr {
 		position: absolute;
-		left: 0;
-		right: 0;
-		bottom: 150px;
-		margin: 0;
-		text-align: center;
-		font-family: var(--font-display);
-		font-size: 40px;
-		font-weight: 600;
-		letter-spacing: 0.02em;
-		color: var(--ink-2);
+		right: 160px;
+		top: calc(50% - 220px);
+		width: 440px;
+		height: 440px;
+		border-radius: 20px;
+		overflow: hidden;
 	}
 </style>
