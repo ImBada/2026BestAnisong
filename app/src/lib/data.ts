@@ -41,6 +41,8 @@ export interface Song {
 	credit: string;
 	credits: Credit[];
 	info: string;
+	/** OP / ED / IN / THEME, read from `info`; null when it names none of them. */
+	tag: string | null;
 	spotifyUrl: string;
 	thumb: string | null;
 }
@@ -68,6 +70,25 @@ function parseCredits(raw: string): Credit[] {
 	});
 }
 
+/**
+ * Short tag for the 정보 column: 오프닝 → OP, 엔딩 → ED, 삽입곡 → IN, 주제곡 → THEME.
+ * A cour or part number carries over (2쿨 오프닝 → OP2); "Ver.2" does not.
+ */
+export function songTag(info: string): string | null {
+	const kind = /오프닝|\bOP\b/i.test(info)
+		? 'OP'
+		: /엔딩|\bED\b/i.test(info)
+			? 'ED'
+			: /삽입/.test(info)
+				? 'IN'
+				: /주제/.test(info)
+					? 'THEME'
+					: null;
+	if (kind !== 'OP' && kind !== 'ED') return kind;
+	const n = info.match(/(\d+)\s*(?:쿨|부)/)?.[1];
+	return n ? kind + n : kind;
+}
+
 function trackId(url: string): string | null {
 	return url.match(/track\/([A-Za-z0-9]+)/)?.[1] ?? null;
 }
@@ -91,6 +112,7 @@ function parseSongs(text: string): Map<number, Song> {
 			credit: (f[6] ?? '').trim(),
 			credits: parseCredits(f[6] ?? ''),
 			info: (f[7] ?? '').trim(),
+			tag: songTag(f[7] ?? ''),
 			spotifyUrl,
 			thumb: tid ? (thumbMap[tid] ?? null) : null
 		});

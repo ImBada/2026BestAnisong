@@ -30,8 +30,11 @@
 					<li class="tile" data-tier={tier(djs.length)}>
 						<Cover {song} {slot} uid="{slot}:{song.id}" hires={djs.length > 1} badge={false}>
 							<span class="who">
-								{#if djs.length > 1}<span class="n">×{djs.length}</span>{/if}
-								<span class="names">{djs.join(' · ')}</span>
+								{#if song.work}<span class="work">{song.work}</span>{/if}
+								<span class="djs">
+									<span class="names">{djs.join(' · ')}</span>
+									{#if song.tag}<span class="tag">{song.tag}</span>{/if}
+								</span>
 							</span>
 						</Cover>
 					</li>
@@ -120,19 +123,37 @@
 		--cover-radius: 10px;
 	}
 
+	/* Work on top, who picked it underneath, over a fade at the foot of the cover. */
 	.who {
 		position: absolute;
 		inset: auto 0 0 0;
 		display: flex;
-		align-items: center;
-		gap: 5px;
-		padding: 18px 6px 5px;
-		background: linear-gradient(transparent, rgba(0, 0, 0, 0.82));
+		flex-direction: column;
+		gap: 1px;
+		padding: 26px 6px 5px;
+		background: linear-gradient(transparent, rgba(0, 0, 0, 0.86) 70%);
 		color: #fff;
 		font-size: 10.5px;
 		font-weight: 700;
 		line-height: 1.25;
 		pointer-events: none;
+	}
+
+	.work {
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		font-weight: 800;
+	}
+
+	.djs {
+		display: flex;
+		align-items: center;
+		gap: 5px;
+		min-width: 0;
+		font-size: 0.88em;
+		font-weight: 600;
+		color: rgba(255, 255, 255, 0.78);
 	}
 
 	.names {
@@ -144,9 +165,19 @@
 
 	.tile[data-tier='2'] .who,
 	.tile[data-tier='3'] .who {
-		align-items: flex-end;
-		padding: 36px 10px 9px;
-		font-size: 13px;
+		gap: 3px;
+		padding: 44px 10px 9px;
+		font-size: 13.5px;
+	}
+
+	/* Bigger tiles have room for a second line of the work. */
+	.tile[data-tier='2'] .work,
+	.tile[data-tier='3'] .work {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		white-space: normal;
 	}
 
 	.tile[data-tier='2'] .names,
@@ -154,16 +185,28 @@
 		white-space: normal;
 	}
 
-	.n {
+	/* OP / ED at the end of the names line: the cover's bottom-right corner. */
+	.tag {
 		flex: 0 0 auto;
-		padding: 0 6px;
-		border-radius: 4px;
-		background: var(--accent);
+		align-self: flex-end;
+		margin-left: auto;
+		padding: 0 4px;
+		border-radius: 3px;
+		background: rgba(255, 255, 255, 0.2);
 		color: #fff;
 		font-family: var(--font-display);
 		font-stretch: 75%;
-		font-size: 12px;
-		font-weight: 700;
+		font-size: 10px;
+		font-weight: 800;
+		letter-spacing: 0.04em;
+		line-height: 14px;
+	}
+
+	.tile[data-tier='2'] .tag,
+	.tile[data-tier='3'] .tag {
+		padding: 0 6px;
+		border-radius: 4px;
+		font-size: 12.5px;
 		line-height: 18px;
 	}
 
@@ -208,6 +251,12 @@
 		.tiles {
 			--unit: 64px;
 			gap: 6px;
+		}
+
+		.tag {
+			padding: 0 3px;
+			font-size: 9px;
+			line-height: 12px;
 		}
 	}
 </style>
