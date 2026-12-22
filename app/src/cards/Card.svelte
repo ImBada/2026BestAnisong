@@ -39,7 +39,16 @@
 		<header>
 			<div class="who">
 				<h1 {@attach fit}>{dj.name}</h1>
-				{#if dj.twitter}<p class="handle"><span>@</span>{dj.twitter}</p>{/if}
+				{#if dj.twitter}
+					<p class="handle">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path
+								d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"
+							/>
+						</svg>
+						@{dj.twitter}
+					</p>
+				{/if}
 			</div>
 			<div class="mark"><TitleMark /></div>
 		</header>
@@ -133,6 +142,9 @@
 	}
 
 	.handle {
+		display: flex;
+		align-items: center;
+		gap: 6px;
 		font-family: var(--font-display);
 		font-size: 17px;
 		font-weight: 600;
@@ -141,9 +153,11 @@
 		white-space: nowrap;
 	}
 
-	.handle span {
-		margin-right: 1px;
-		color: var(--accent);
+	.handle svg {
+		flex: none;
+		width: 18px;
+		height: 18px;
+		fill: #1da1f2;
 	}
 
 	.mark {
