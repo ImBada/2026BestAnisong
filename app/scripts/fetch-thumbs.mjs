@@ -1,12 +1,16 @@
 // Fetches album thumbnails for every Spotify track in songs.csv via Spotify's
 // public oEmbed endpoint and caches them in src/lib/data/thumbs.json
-// ({ trackId: imageUrl }). Only missing tracks are fetched, and network
+// ({ trackId: imageUrl }). If src/lib/data/private/songs.csv exists (the
+// gitignored private data), it reads and writes the files there instead. Only missing tracks are fetched, and network
 // failures never fail the build: covers without a thumbnail fall back to a
 // typographic placeholder in the UI.
+import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
-const root = new URL('../src/lib/data/', import.meta.url);
+const dataDir = new URL('../src/lib/data/', import.meta.url);
+const privateDir = new URL('private/', dataDir);
+const root = existsSync(fileURLToPath(new URL('songs.csv', privateDir))) ? privateDir : dataDir;
 const songsPath = fileURLToPath(new URL('songs.csv', root));
 const thumbsPath = fileURLToPath(new URL('thumbs.json', root));
 

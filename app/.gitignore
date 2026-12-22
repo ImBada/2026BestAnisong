@@ -21,3 +21,8 @@ Thumbs.db
 # Vite
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+
+# 비공개 선정 데이터: 절대 커밋하지 않음
+/src/lib/data/private/
+# 비공개 목록으로 만든 DJ 카드 이미지
+/cards/

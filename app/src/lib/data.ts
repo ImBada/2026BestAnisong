@@ -1,7 +1,23 @@
-import songsCsv from './data/songs.csv?raw';
-import djsCsv from './data/djs.csv?raw';
-import thumbs from './data/thumbs.json';
+import publicSongsCsv from './data/songs.csv?raw';
+import publicDjsCsv from './data/djs.csv?raw';
+import publicThumbsJson from './data/thumbs.json?raw';
 import { parseCSV } from './csv';
+
+/**
+ * 비공개 데이터(data/private/, gitignore됨)가 있으면 그걸 쓰고, 없으면 커밋된 data/ 파일을 씀.
+ * CI에는 private/가 없으므로 실수로 푸시해도 비공개 목록은 빌드에 들어가지 않음.
+ */
+const privateFiles = import.meta.glob<string>('./data/private/*', {
+	query: '?raw',
+	import: 'default',
+	eager: true
+});
+const dataFile = (name: string, fallback: string) =>
+	privateFiles[`./data/private/${name}`] ?? fallback;
+
+const songsCsv = dataFile('songs.csv', publicSongsCsv);
+const djsCsv = dataFile('djs.csv', publicDjsCsv);
+const thumbs = JSON.parse(dataFile('thumbs.json', publicThumbsJson) || '{}');
 
 export const SLOTS = ['q1', 'q2', 'q3', 'q4', 'movie', 'year'] as const;
 export type Slot = (typeof SLOTS)[number];
@@ -50,6 +66,8 @@ export interface Song {
 
 export interface DJ {
 	name: string;
+	/** Twitter (X) handle without the @, shown on the share cards; null when not given. */
+	twitter: string | null;
 	picks: Record<Slot, number | null>;
 }
 
@@ -149,10 +167,12 @@ function parseDJs(text: string, songs: Map<number, Song>): DJ[] {
 			return [slot, i];
 		})
 	) as Record<Slot, number>;
+	const twitter = header.findIndex((h) => h.trim() === 'twitter');
 	return rows
 		.filter((f) => f[0]?.trim())
 		.map((f) => ({
 			name: f[0].trim(),
+			twitter: f[twitter]?.trim().replace(/^@/, '') || null,
 			picks: Object.fromEntries(
 				SLOTS.map((slot) => [slot, column[slot] < 0 ? null : num(f[column[slot]])])
 			) as Record<Slot, number | null>
