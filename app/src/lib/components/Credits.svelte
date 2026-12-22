@@ -24,12 +24,11 @@
 					<!-- Each bullet sticks to the name before it, so lines only break after one. -->
 					{#each names as n, i (n)}<span class="name">{n}{#if i < names.length - 1}<span class="sep" aria-hidden="true">{' •'}</span>{/if}</span>{' '}{/each}
 				</p>
-				<a
-					class="hashtag"
-					href="https://x.com/hashtag/{encodeURIComponent(site.event.hashtag)}"
-					target="_blank"
-					rel="noopener noreferrer">#{site.event.hashtag}</a
-				>
+				<p class="hashtags">
+					{#each site.event.hashtags as tag (tag)}
+						<a href="https://x.com/hashtag/{encodeURIComponent(tag)}" target="_blank" rel="noopener noreferrer">#{tag}</a>
+					{/each}
+				</p>
 			</div>
 		</div>
 
@@ -113,15 +112,20 @@
 		color: var(--accent);
 	}
 
-	.hashtag {
-		display: inline-block;
+	.hashtags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 2px 12px;
 		margin-top: 14px;
 		font-size: 14px;
+	}
+
+	.hashtags a {
 		color: var(--invert-ink-2);
 		text-decoration: none;
 	}
 
-	.hashtag:hover {
+	.hashtags a:hover {
 		color: var(--accent);
 	}
 

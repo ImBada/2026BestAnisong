@@ -13,7 +13,7 @@ export const site = {
 		dateShort: '2026.12.31 THU',
 		venue: '합정 아로아로홀',
 		address: '서울 마포구 월드컵로 41-1 지하1층',
-		hashtag: '아로아로카운트다운',
+		hashtags: ['아로아로카운트다운', '2026최고의애니송'],
 		/** 출연 DJ. 페이지를 열 때마다 섞어서 보여줍니다. */
 		lineup: [
 			'BS',
