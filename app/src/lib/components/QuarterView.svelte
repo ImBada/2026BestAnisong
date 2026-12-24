@@ -34,6 +34,10 @@
 					<li class="tile" data-tier={tier(djs.length)}>
 						<Cover {song} {slot} uid="{slot}:{song.id}" hires={djs.length > 1} badge={false}>
 							<span class="who">
+								{#if tier(djs.length) > 1}
+									<span class="title" lang="ja">{song.title}</span>
+									<span class="artist" lang="ja">{song.artist}</span>
+								{/if}
 								{#if song.work}<span class="work">{song.work}</span>{/if}
 								<span class="djs">
 									<span class="names">{djs.join(' · ')}</span>
@@ -126,7 +130,7 @@
 		--cover-radius: 8px;
 	}
 
-	/* Work on top, who picked it underneath, over a fade at the foot of the cover. */
+	/* The work, then who picked it, over a fade at the foot of the cover; big tiles name the song first. */
 	.who {
 		position: absolute;
 		inset: auto 0 0 0;
@@ -161,6 +165,32 @@
 		overflow-wrap: anywhere;
 	}
 
+	/* Only on the big tiles, where the work steps back behind the song. */
+	.title,
+	.artist {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		overflow: hidden;
+		word-break: auto-phrase;
+	}
+
+	.title {
+		font-size: 1.35em;
+		font-weight: 800;
+		line-height: 1.2;
+	}
+
+	.artist {
+		font-weight: 600;
+	}
+
+	.title ~ .work {
+		font-weight: 500;
+		color: rgba(255, 255, 255, 0.78);
+	}
+
 	.djs {
 		display: flex;
 		align-items: flex-end;
@@ -180,10 +210,10 @@
 
 	.tile[data-tier='2'] .who,
 	.tile[data-tier='3'] .who {
-		gap: 4px;
+		gap: 3px;
 		padding: 60px 14px 12px;
-		background: linear-gradient(transparent, rgba(0, 0, 0, 0.86) 92px);
-		font-size: 17px;
+		background: linear-gradient(transparent, rgba(0, 0, 0, 0.8) 64px, rgba(0, 0, 0, 0.9));
+		font-size: 16px;
 	}
 
 	.tile[data-tier='2'] .names,
@@ -258,8 +288,8 @@
 		.tile[data-tier='2'] .who,
 		.tile[data-tier='3'] .who {
 			padding: 48px 10px 9px;
-			background: linear-gradient(transparent, rgba(0, 0, 0, 0.86) 72px);
-			font-size: 14px;
+			background: linear-gradient(transparent, rgba(0, 0, 0, 0.8) 50px, rgba(0, 0, 0, 0.9));
+			font-size: 12.5px;
 		}
 
 		.tag {

@@ -20,6 +20,16 @@
 	const H = 760;
 	const GAP = 16;
 
+	/** On a small tile the work gets a second line only when the song title leaves room for it. */
+	function fitWork(title: HTMLElement) {
+		const ro = new ResizeObserver(() => {
+			const lines = Math.round(title.offsetHeight / parseFloat(getComputedStyle(title).lineHeight));
+			title.parentElement!.style.setProperty('--work-lines', lines > 1 ? '1' : '2');
+		});
+		ro.observe(title);
+		return () => ro.disconnect();
+	}
+
 	/** Songs more than one DJ chose take a 2 × 2 square, like the site's mosaic. */
 	const span = (e: Entry) => (e.djs.length > 1 ? 2 : 1);
 
@@ -82,6 +92,8 @@
 					<img src={sizedThumb(song.thumb, 640)} alt="" />
 				{/if}
 				<span class="who">
+					<span class="title" lang="ja" {@attach fitWork}>{song.title}</span>
+					<span class="artist" lang="ja">{song.artist}</span>
 					{#if song.work}<span class="work">{song.work}</span>{/if}
 					<span class="djs">
 						<span class="names">{djs.join(' · ')}</span>
@@ -166,19 +178,18 @@
 		object-fit: cover;
 	}
 
-	/* Work on top, who picked it underneath, over a fade at the foot of the cover. */
+	/* Song, artist, work, then who picked it in the slot's colour, over a fade at the foot of the cover. */
 	.who {
 		position: absolute;
 		inset: auto 0 0 0;
 		display: flex;
 		flex-direction: column;
-		gap: 4px;
-		padding: 60px 14px 12px;
+		gap: 1px;
+		padding: 56px 11px 9px;
 		/* A fixed-length fade, so long text that makes the box taller stays on the dark part. */
-		background: linear-gradient(transparent, rgba(0, 0, 0, 0.88) 76px);
+		background: linear-gradient(transparent, rgba(0, 0, 0, 0.8) 56px, rgba(0, 0, 0, 0.92));
 		color: #fff;
-		font-size: 21px;
-		font-weight: 700;
+		font-size: 16px;
 		line-height: 1.25;
 		transition: opacity 0.15s ease;
 	}
@@ -188,26 +199,44 @@
 		opacity: 0;
 	}
 
-	/* Up to two lines of the work; the names keep to one line on the small tiles. */
+	/* The song and the artist always show in full, however many lines they take. */
+	.title,
+	.artist {
+		overflow-wrap: anywhere;
+		word-break: auto-phrase;
+	}
+
+	.title {
+		font-size: 1.2em;
+		font-weight: 800;
+		line-height: 1.2;
+	}
+
+	.artist {
+		font-weight: 600;
+	}
+
 	.work {
 		display: -webkit-box;
 		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 2;
-		line-clamp: 2;
 		overflow: hidden;
-		font-weight: 800;
+		-webkit-line-clamp: var(--work-lines, 1);
+		line-clamp: var(--work-lines, 1);
+		font-weight: 500;
+		color: rgba(255, 255, 255, 0.75);
 		word-break: keep-all;
 		overflow-wrap: anywhere;
 	}
 
+	/* The names keep to one line on the small tiles. */
 	.djs {
 		display: flex;
 		align-items: flex-end;
 		gap: 8px;
 		min-width: 0;
-		font-size: 0.86em;
-		font-weight: 600;
-		color: rgba(255, 255, 255, 0.8);
+		margin-top: 2px;
+		font-weight: 700;
+		color: var(--c);
 	}
 
 	.names {
@@ -218,10 +247,14 @@
 	}
 
 	.big .who {
-		gap: 8px;
-		padding: 90px 20px 18px;
-		background: linear-gradient(transparent, rgba(0, 0, 0, 0.88) 120px);
-		font-size: 30px;
+		gap: 3px;
+		padding: 90px 18px 16px;
+		background: linear-gradient(transparent, rgba(0, 0, 0, 0.8) 90px, rgba(0, 0, 0, 0.92));
+		font-size: 24px;
+	}
+
+	.big .title {
+		font-size: 1.4em;
 	}
 
 	.big .names {
@@ -233,22 +266,22 @@
 		flex: 0 0 auto;
 		align-self: flex-end;
 		margin-left: auto;
-		padding: 0 8px;
+		padding: 0 6px;
 		border-radius: 5px;
 		background: rgba(255, 255, 255, 0.2);
 		color: #fff;
 		font-family: var(--font-display);
 		font-stretch: 75%;
-		font-size: 17px;
+		font-size: 14px;
 		font-weight: 800;
 		letter-spacing: 0.04em;
-		line-height: 26px;
+		line-height: 20px;
 	}
 
 	.big .tag {
-		padding: 0 10px;
+		padding: 0 9px;
 		border-radius: 6px;
-		font-size: 24px;
-		line-height: 34px;
+		font-size: 20px;
+		line-height: 28px;
 	}
 </style>
